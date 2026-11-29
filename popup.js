@@ -11,6 +11,11 @@ const lastUpdated = document.getElementById('last-updated')
 const refreshButton = document.getElementById('refresh-button')
 const themeToggle = document.getElementById('theme-toggle')
 
+const taskSearch = document.getElementById('task-search')
+const clearSearchBtn = document.getElementById('clear-search')
+
+let taskList = []
+
 // ==========================================
 // FORMATTERS
 // ==========================================
@@ -101,22 +106,22 @@ function createCell(value, className = '') {
 // RENDER TASK TABLE
 // ==========================================
 function renderTaskTable(tasks) {
-    taskTableBody.replaceChildren()
+    const keyword = taskSearch.value.trim().toLowerCase()
+    console.log('Serach keyword: ', keyword)
 
-    // Sort last task
-    tasks.sort((a, b) => {
-        const dateA = Date.parse(a.createdAt || '') || 0
-        const dateB = Date.parse(b.createdAt || '') || 0
-
-        return dateB - dateA
+    const filteredTasks = tasks.filter((task) => {
+        const taskId = String(task.taskId || '').toLowerCase()
+        return taskId.includes(keyword)
     })
 
-    if (tasks.length === 0) {
+    taskTableBody.replaceChildren()
+
+    if (filteredTasks.length === 0) {
         const tr = document.createElement('tr')
         const td = document.createElement('td')
 
-        td.colSpan = 4
-        td.className = 'px-3 py-10 text-center text-sm text-[#A397AD]'
+        tr.className = 'flex'
+        td.className = 'py-8 text-center text-sm text-[#A397AD] w-full'
         td.textContent = 'Chưa có dữ liệu thống kê.'
 
         tr.appendChild(td)
@@ -125,10 +130,18 @@ function renderTaskTable(tasks) {
         return
     }
 
+    // Sort last task
+    filteredTasks.sort((a, b) => {
+        const dateA = Date.parse(a.createdAt || '') || 0
+        const dateB = Date.parse(b.createdAt || '') || 0
+
+        return dateB - dateA
+    })
+
     const fragment = document.createDocumentFragment()
     let allTaskObj = 0
 
-    tasks.forEach((task) => {
+    filteredTasks.forEach((task) => {
         const tr = document.createElement('tr')
 
         // Row white - gray like macOS
@@ -161,22 +174,25 @@ function renderTaskTable(tasks) {
         const taskIdCell = createCell(task.taskId, 'font-semibold truncate w-[27%]')
 
         // Col 2: Start date
-        const dateCell = createCell(formatDate(task.createdAt), 'w-[27%]')
+        const dateCell = createCell(formatDate(task.createdAt), 'w-[20%]')
 
-        // Col 3: Sum obj of task
-        const objectCell = createCell(formatNumber(totalObj), 'text-right font-semibold tabular-nums w-[20%]')
+        // Col 3: Sum frame
+        const frames = createCell(`${task.frames.length}/${task.totalFrames}`, 'text-left font-medium w-[17%]')
+
+        // Col 4: Sum obj of task
+        const objectCell = createCell(formatNumber(totalObj), 'font-semibold tabular-nums w-[10%]')
 
         // Col 4: Money
-        const amountCell = createCell(formatNumber(totalObj * 450), 'text-right font-medium tabular-nums w-[26%]')
+        const amountCell = createCell(formatNumber(totalObj * 450), 'text-right font-semibold tabular-nums w-[26%]')
 
-        tr.append(taskIdCell, dateCell, objectCell, amountCell)
+        tr.append(taskIdCell, dateCell, frames, objectCell, amountCell)
 
         fragment.appendChild(tr)
     })
 
     taskTableBody.appendChild(fragment)
 
-    taskTotal.textContent = `${tasks.length} Task • ${allTaskObj} Obj • ${calcMoney(allTaskObj)} ₫`
+    taskTotal.textContent = `${filteredTasks.length} Task • ${allTaskObj} Obj • ${calcMoney(allTaskObj)} ₫`
 }
 
 // ==========================================
@@ -201,7 +217,7 @@ function renderCurrentTask(taskId, task) {
     const savedFrames = Array.isArray(task.frames) ? task.frames.length : 0
     const totalFrames = Number(task.totalFrames) || 0
 
-    currentTaskLine.textContent = `${taskId}: ${formatNumber(totalObj)} Obj (${formatNumber(totalObj * 450)} ₫)`
+    currentTaskLine.textContent = `${taskId}: ${formatNumber(totalObj)} Object (~ ${formatNumber(totalObj * 450)} ₫)`
 
     if (totalFrames > 0) {
         currentTaskMeta.textContent = `Đã ghi nhận ${savedFrames}/${totalFrames} frame`
@@ -225,7 +241,7 @@ async function loadDashboard() {
         const storageData = await chrome.storage.local.get(null)
 
         // Get record
-        const tasks = Object.entries(storageData)
+        taskList = Object.entries(storageData)
             .filter(([_, value]) => {
                 return (
                     value &&
@@ -242,7 +258,7 @@ async function loadDashboard() {
         const currentTask = currentTaskId ? storageData[currentTaskId] : null
 
         renderCurrentTask(currentTaskId, currentTask)
-        renderTaskTable(tasks)
+        renderTaskTable(taskList)
 
         // Update refresh time
         lastUpdated.textContent = `Cập nhật: ${new Intl.DateTimeFormat('vi-VN', {
@@ -272,6 +288,21 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' || areaName === 'session') {
         loadDashboard()
     }
+})
+
+taskSearch.addEventListener('input', () => {
+    const keyword = taskSearch.value.trim().toLowerCase()
+    if (!keyword) {
+        clearSearchBtn.hidden = true
+    } else clearSearchBtn.hidden = false
+    renderTaskTable(taskList)
+})
+
+clearSearchBtn.addEventListener('click', () => {
+    clearSearchBtn.hidden = true
+    taskSearch.value = ''
+    taskSearch.focus()
+    renderTaskTable(taskList)
 })
 
 // =========================================

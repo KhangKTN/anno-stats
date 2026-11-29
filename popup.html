@@ -9,14 +9,12 @@
         <script src="./popup.js" defer></script>
     </head>
 
-    <body
-        class="bg-white dark:bg-[#101820] w-[640px] text-[#49305E] dark:text-[#D2C3DF] transition-colors duration-200"
-    >
-        <div class="p-5 max-h-[720px]">
+    <body class="bg-white dark:bg-[#101820] w-[640px] transition-colors duration-200">
+        <div class="px-5 py-3 max-h-[720px]">
             <!-- HEADER -->
-            <header class="flex justify-between items-center mb-6">
+            <header class="flex justify-between items-center mb-5">
                 <div class="flex items-center gap-3">
-                    <div class="flex justify-center items-center bg-[#F2EAF7] dark:bg-[#293744] rounded-xl w-11 h-11">
+                    <div class="flex justify-center items-center bg-[#F4EEF7] dark:bg-[#293744] rounded-xl w-11 h-11">
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="25"
@@ -24,7 +22,7 @@
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="#A77BC5"
-                            stroke-width="1.8"
+                            stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
                         >
@@ -38,7 +36,7 @@
                             Annotation Tracker
                         </h1>
 
-                        <p class="text-[#9686A3] dark:text-[#B7A6C7] text-xs">Theo dõi tiến độ công việc</p>
+                        <p class="text-[#94869E] dark:text-[#B7A6C7] text-xs">Theo dõi tiến độ công việc</p>
                     </div>
                 </div>
 
@@ -49,18 +47,18 @@
                         type="button"
                         title="Chuyển sang Dark Mode"
                         aria-label="Chuyển sang Dark Mode"
-                        class="flex justify-center items-center hover:bg-[#F6F1F9] dark:hover:bg-[#253440] border border-[#EAE3EF] dark:border-[#2B3945] rounded-lg w-9 h-9 text-[#76568B] dark:text-[#C49AE5] transition cursor-pointer"
+                        class="flex justify-center items-center hover:bg-[#F6F1F9] dark:hover:bg-[#253440] border border-[#EAE3EF] dark:border-[#2B3945] rounded-lg w-9 h-9 text-[#49305E] dark:text-[#E9D9F5] transition cursor-pointer"
                     >
                         <!-- Moon: hiện ở Light Mode -->
                         <svg
                             class="dark:hidden block"
                             xmlns="http://www.w3.org/2000/svg"
-                            width="17"
-                            height="17"
+                            width="20"
+                            height="20"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="2"
+                            stroke-width="2.5"
                             stroke-linecap="round"
                             stroke-linejoin="round"
                         >
@@ -73,12 +71,12 @@
                         <svg
                             class="hidden dark:block"
                             xmlns="http://www.w3.org/2000/svg"
-                            width="17"
-                            height="17"
+                            width="20"
+                            height="20"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            stroke-width="2"
+                            stroke-width="2.5"
                             stroke-linecap="round"
                             stroke-linejoin="round"
                         >
@@ -99,23 +97,16 @@
                         id="refresh-button"
                         type="button"
                         title="Làm mới dữ liệu"
-                        class="flex justify-center items-center hover:bg-[#F6F1F9] dark:hover:bg-[#253440] border border-[#EAE3EF] dark:border-[#2B3945] rounded-lg w-9 h-9 text-[#76568B] dark:text-[#C49AE5] transition cursor-pointer"
+                        class="flex justify-center items-center hover:bg-[#F6F1F9] dark:hover:bg-[#253440] border border-[#EAE3EF] dark:border-[#2B3945] rounded-lg w-9 h-9 text-[#49305E] dark:text-[#E9D9F5] transition cursor-pointer"
                     >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="17"
-                            height="17"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path d="M20 7v5h-5" />
-                            <path d="M4 17v-5h5" />
-                            <path d="M5.64 9a8 8 0 0 1 13.13-2L20 12" />
-                            <path d="M4 12l1.23 5A8 8 0 0 0 18.36 15" />
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M14 22C14 22 14.8492 21.8787 18.364 18.364C21.8787 14.8492 21.8787 9.15076 18.364 5.63604C17.1187 4.39077 15.5993 3.58669 14 3.22383M14 22H20M14 22L14 16M10 2.00019C10 2.00019 9.15076 2.12152 5.63604 5.63624C2.12132 9.15095 2.12132 14.8494 5.63604 18.3642C6.88131 19.6094 8.40072 20.4135 10 20.7764M10 2.00019L4 2M10 2.00019L10 8"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
                         </svg>
                     </button>
                 </div>
@@ -123,7 +114,7 @@
 
             <!-- CURRENT TASK -->
             <section
-                class="bg-white dark:bg-[#18232D] shadow-[0_3px_16px_rgba(73,48,94,0.06)] dark:shadow-[0_3px_16px_rgba(0,0,0,0.15)] mb-6 px-5 py-3 border border-[#E8DFF0] dark:border-[#2B3945] rounded-2xl"
+                class="bg-white dark:bg-[#18232D] shadow-[0_3px_16px_rgba(73,48,94,0.06)] dark:shadow-[0_3px_16px_rgba(0,0,0,0.15)] mb-5 px-5 py-3 border border-[#E8DFF0] dark:border-[#2B3945] rounded-2xl"
             >
                 <div class="flex justify-between items-center mb-3">
                     <span class="font-bold text-[#967DA8] text-[11px] dark:text-[#B7A6C7] uppercase tracking-[1.5px]">
@@ -131,18 +122,16 @@
                     </span>
 
                     <span
-                        class="flex items-center gap-1.5 bg-[#F1EAF5] dark:bg-[#293744] px-2.5 py-1 rounded-full font-semibold text-[#684381] text-[10px] dark:text-[#D5C1E5]"
+                        class="flex items-center gap-1.5 bg-[#F4EEF7] dark:bg-[#293744] px-2.5 py-1 rounded-full font-semibold text-[#684381] text-[10px] dark:text-[#D5C1E5]"
                     >
                         <span class="bg-[#80609A] rounded-full w-1.5 h-1.5"></span>
                         ĐANG THEO DÕI
                     </span>
                 </div>
 
-                <p class="mb-2 font-medium text-[#8B7A98] dark:text-[#B7A6C7] text-sm">Task đang làm:</p>
-
                 <h2
                     id="current-task-line"
-                    class="font-bold text-[#52336C] text-[18px] dark:text-[#EBD5FF] tracking-tight"
+                    class="font-bold text-[#49305E] text-[16px] dark:text-[#E9D9F5] tracking-tight"
                 >
                     Đang tải dữ liệu...
                 </h2>
@@ -172,18 +161,59 @@
 
             <!-- TASK HISTORY -->
             <section>
-                <div class="flex justify-between items-end mb-4">
-                    <div>
-                        <h2 class="font-bold text-[#49305E] dark:text-[#E9D9F5] text-base">Danh sách thống kê</h2>
+                <h2 class="mb-2 font-bold text-[#49305E] dark:text-[#E9D9F5] text-base">Danh sách thống kê</h2>
+                <div class="flex justify-between items-center mb-3">
+                    <div class="w-[240px]">
+                        <div class="relative flex items-center">
+                            <!-- Search icon -->
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="top-1/2 left-3 absolute w-5 h-5 text-[#52336C] dark:text-[#EBD5FF] -translate-y-1/2 pointer-events-none"
+                            >
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.35-4.35" />
+                            </svg>
 
-                        <p class="mt-1 text-[#9B8EA4] text-[11px] dark:text-[#B7A6C7]">
-                            Tổng hợp dữ liệu các Task đã ghi nhận
-                        </p>
+                            <button
+                                type="button"
+                                id="clear-search"
+                                hidden
+                                aria-label="Clear search"
+                                class="top-1/2 right-1.5 absolute flex justify-center items-center size-6 text-[#967DA8] hover:text-red-500 dark:text-[#B7A6C7] -translate-y-1/2 duration-150 cursor-pointer"
+                            >
+                                <svg
+                                    class="size-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M18 6 6 18" />
+                                    <path d="m6 6 12 12" />
+                                </svg>
+                            </button>
+
+                            <!-- Search input -->
+                            <input
+                                id="task-search"
+                                type="text"
+                                placeholder="Task ID..."
+                                class="bg-white dark:bg-[#18232d] shadow-xs py-[4px] pr-6 pl-10 border border-[#E8DFF0] focus:border-[#94869E] dark:border-[#2B3945] dark:focus:border-[#B7A6C7] rounded-full outline-none w-full text-[#967DA8] dark:placeholder:text-[#B7A6C7] dark:text-[#B7A6C7] placeholder:text-[#967DA8] text-sm transition duration-200 ease-in-out"
+                            />
+                        </div>
                     </div>
-
                     <span
                         id="task-total"
-                        class="bg-[#F4EEF7] dark:bg-[#293744] px-2.5 py-1 rounded-full font-bold text-[#684381] text-md dark:text-[#D5C1E5]"
+                        class="bg-[#F4EEF7] dark:bg-[#293744] px-2.5 py-1 rounded-full w-fit font-bold text-[#684381] dark:text-[#D5C1E5] text-sm"
                     >
                         0 Task
                     </span>
@@ -195,15 +225,16 @@
                         <thead class="block bg-[#F4F0F7] dark:bg-[#202D38]">
                             <tr class="flex w-full font-semibold text-[#6E527F] text-[11px] dark:text-[#D5C1E5]">
                                 <th class="px-3 py-3 w-[27%]">Task ID</th>
-                                <th class="px-2 py-3 w-[27%]">Ngày bắt đầu</th>
-                                <th class="px-2 py-3 w-[20%] text-right">Số Obj</th>
+                                <th class="px-2 py-3 w-[20%]">Ngày bắt đầu</th>
+                                <th class="px-2 py-3 w-[17%] text-left">Frame</th>
+                                <th class="px-2 py-3 w-[10%]">Số Obj</th>
                                 <th class="px-3 py-3 w-[26%] text-right">Thành tiền (₫)</th>
                             </tr>
                         </thead>
 
                         <tbody
                             id="task-table-body"
-                            class="block w-full max-h-[calc(40px*7)] overflow-y-auto scrollbar-thin"
+                            class="block w-full max-h-[calc(40px*5)] overflow-y-auto scrollbar-thin"
                         >
                             <tr class="flex w-full">
                                 <td
@@ -219,10 +250,10 @@
             </section>
 
             <!-- FOOTER -->
-            <footer class="flex justify-between items-center mt-5 pt-4 border-[#EEE8F2] dark:border-[#2B3945] border-t">
-                <p class="text-[#A396AD] text-[10px] dark:text-[#AFA0BE]">Annotation Tracker · Dinh Khang</p>
+            <footer class="flex justify-between items-center mt-5 px-4 border-[#EEE8F2] dark:border-[#2B3945] border-t">
+                <p class="mt-2 text-[#94869E] text-[10px] dark:text-[#B7A6C7]">Annotation Tracker · Dinh Khang</p>
 
-                <p id="last-updated" class="text-[#A396AD] text-[10px] dark:text-[#AFA0BE]">Chưa cập nhật</p>
+                <p id="last-updated" class="mt-2 text-[#94869E] text-[10px] dark:text-[#B7A6C7]">Chưa cập nhật</p>
             </footer>
         </div>
     </body>

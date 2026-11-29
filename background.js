@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         enqueueTaskWrite(taskId, async () => {
             const now = new Date().toISOString()
 
-            // Lưu Task ID theo từng tab
+            // Save Task ID for each tab
             await chrome.storage.session.set({
                 [sessionKey]: {
                     taskId,
@@ -55,13 +55,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 }
             })
 
-            // Kiểm tra Task đã tồn tại trong storage chưa
             const oldData = await chrome.storage.local.get(taskId)
             const previous = oldData[taskId]
 
             if (previous) return
 
-            // Khởi tạo Task mới
             const taskRecord = {
                 taskId,
                 sequenceId,
@@ -74,8 +72,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             await chrome.storage.local.set({
                 [taskId]: taskRecord
             })
-
-            console.log('[BACKGROUND] New Task initialized:', taskRecord)
 
             return taskRecord
         })
@@ -141,13 +137,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         const sessionKey = `task:${tabId}`
 
-        console.log('[BACKGROUND] Received SAVE_FRAME_STAT:', {
-            tabId,
-            frameId,
-            totalFrames,
-            annotationCount
-        })
-
         // --------------------------------------
         // Get Task ID corresponding to tab
         // --------------------------------------
@@ -175,7 +164,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     }
 
                     const frames = Array.isArray(previous.frames) ? [...previous.frames] : []
-
                     const frameRecord = {
                         frameId,
                         annotationCount
@@ -191,11 +179,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                             ...frames[frameIndex],
                             ...frameRecord
                         }
-                        console.log('[BACKGROUND] Frame updated:', frameId)
                     } else {
-                        // Frame chưa tồn tại: thêm mới
                         frames.push(frameRecord)
-                        console.log('[BACKGROUND] New frame added:', frameId)
                     }
 
                     // frames.sort((a, b) => a.frameId - b.frameId)
@@ -220,8 +205,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                         [taskId]: taskRecord
                     })
 
-                    console.log('[BACKGROUND] Task saved successfully:', taskRecord)
-
                     return {
                         taskId,
                         frameId,
@@ -229,7 +212,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     }
                 })
             })
-
             .then((result) => {
                 sendResponse({
                     success: true,
@@ -238,7 +220,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                     record: result.record
                 })
             })
-
             .catch((error) => {
                 console.error('[BACKGROUND] SAVE_FRAME_STAT error:', error)
 
