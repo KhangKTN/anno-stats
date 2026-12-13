@@ -108,3 +108,34 @@ window.addEventListener('message', (event) => {
         totalFrames: readTotalFrame()
     })
 })
+
+// ==========================================
+// Hide missing TO/TC warning
+// ==========================================
+/* function hideWarningToast() {
+    const warningToasts = document.querySelectorAll('li[data-sonner-toast][data-type="warning"]')
+
+    warningToasts.forEach((toast) => {
+        const title = toast.querySelector('[data-title]')
+        const message = title?.textContent.trim() || ''
+
+        if (message.includes('no occlusion')) {
+            console.log('[HIDE WARNING]', message)
+
+            // Ẩn trực tiếp toast
+            toast.style.setProperty('display', 'none', 'important')
+            toast.style.setProperty('visibility', 'hidden', 'important')
+            toast.style.setProperty('opacity', '0', 'important')
+        }
+    })
+}
+
+const warningObserver = new MutationObserver(() => {
+    hideWarningToast()
+})
+
+warningObserver.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true
+}) */

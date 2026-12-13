@@ -28,7 +28,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     // ==========================================
     // 2. TASK_CAPTURED
-    // Captured Task ID after upload JSON
+    // Captured Task ID after load task
     // ==========================================
     if (message?.type === 'TASK_CAPTURED') {
         if (tabId === undefined || !message.taskId || typeof message.taskId !== 'string') {
@@ -112,9 +112,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const frameId = Number(message.frameId)
         const totalFrames = Number(message.totalFrames)
         const annotationCount = Number(message.annotationCount)
-
-        // const totalCount =
-        //     message.totalCount === undefined || message.totalCount === null ? null : Number(message.totalCount)
 
         // --------------------------------------
         // Validate input

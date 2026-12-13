@@ -1,4 +1,4 @@
-;(() => {
+; (() => {
     if (window.__annotationHookInstalled) return
     window.__annotationHookInstalled = true
 
@@ -9,10 +9,10 @@
 
         const url = input instanceof Request ? input.url : String(input)
 
-        // Chỉ bắt API /api/v1/sequences/{id}
+        // Only catch API /api/v1/sequences/{id}
         const sequenceId = extractSequenceId(url)
 
-        // Request khác thì xử lý bình thường
+        // Other request handle normal
         if (!sequenceId) {
             return originalFetch.apply(this, args)
         }
@@ -23,7 +23,6 @@
             try {
                 const data = await response.clone().json()
 
-                // TODO: Điều chỉnh theo cấu trúc Response thực tế
                 const taskId = data.payload.sequenceName
 
                 if (taskId) {

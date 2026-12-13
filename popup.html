@@ -141,7 +141,7 @@
                         Đang đọc dữ liệu frame...
                     </p>
 
-                    <svg
+                    <!-- <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="20"
                         height="20"
@@ -155,7 +155,7 @@
                         hidden
                     >
                         <path d="M20 6 9 17l-5-5" />
-                    </svg>
+                    </svg> -->
                 </div>
             </section>
 
@@ -163,6 +163,7 @@
             <section>
                 <h2 class="mb-2 font-bold text-[#49305E] dark:text-[#E9D9F5] text-base">Danh sách thống kê</h2>
                 <div class="flex justify-between items-center mb-3">
+                    <!-- Search box -->
                     <div class="w-[240px]">
                         <div class="relative flex items-center">
                             <!-- Search icon -->
@@ -185,7 +186,7 @@
                                 id="clear-search"
                                 hidden
                                 aria-label="Clear search"
-                                class="top-1/2 right-1.5 absolute flex justify-center items-center size-6 text-[#967DA8] hover:text-red-500 dark:text-[#B7A6C7] -translate-y-1/2 duration-150 cursor-pointer"
+                                class="top-1/2 right-1.5 absolute flex justify-center items-center bg-transparent hover:bg-[#F5F4F6] dark:hover:bg-[#202D38] rounded-full size-5 text-[#967DA8] hover:text-red-500 dark:text-[#B7A6C7] -translate-y-1/2 duration-150 cursor-pointer"
                             >
                                 <svg
                                     class="size-4"
@@ -206,35 +207,58 @@
                             <input
                                 id="task-search"
                                 type="text"
-                                placeholder="Task ID..."
+                                placeholder="Task ID, ngày bắt đầu..."
                                 class="bg-white dark:bg-[#18232d] shadow-xs py-[4px] pr-6 pl-10 border border-[#E8DFF0] focus:border-[#94869E] dark:border-[#2B3945] dark:focus:border-[#B7A6C7] rounded-full outline-none w-full text-[#967DA8] dark:placeholder:text-[#B7A6C7] dark:text-[#B7A6C7] placeholder:text-[#967DA8] text-sm transition duration-200 ease-in-out"
                             />
                         </div>
                     </div>
-                    <span
-                        id="task-total"
-                        class="bg-[#F4EEF7] dark:bg-[#293744] px-2.5 py-1 rounded-full w-fit font-bold text-[#684381] dark:text-[#D5C1E5] text-sm"
-                    >
-                        0 Task
-                    </span>
+                    <div class="flex justify-between items-center gap-x-3">
+                        <button
+                            disabled
+                            id="btn-delete-task"
+                            title="Xoá task đã chọn"
+                            class="flex justify-center items-center hover:bg-[#F6F1F9] disabled:hover:bg-transparent dark:hover:bg-[#253440] dark:disabled:hover:bg-transparent disabled:opacity-30 border border-[#EAE3EF] dark:border-[#2B3945] rounded-full size-8 text-red-500 dark:text-red-400 transition-all cursor-pointer disabled:cursor-not-allowed"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                x="0px"
+                                y="0px"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 48 48"
+                                fill="currentColor"
+                            >
+                                <path
+                                    d="M 24 4 C 20.491685 4 17.570396 6.6214322 17.080078 10 L 10.238281 10 A 1.50015 1.50015 0 0 0 9.9804688 9.9785156 A 1.50015 1.50015 0 0 0 9.7578125 10 L 6.5 10 A 1.50015 1.50015 0 1 0 6.5 13 L 8.6386719 13 L 11.15625 39.029297 C 11.427329 41.835926 13.811782 44 16.630859 44 L 31.367188 44 C 34.186411 44 36.570826 41.836168 36.841797 39.029297 L 39.361328 13 L 41.5 13 A 1.50015 1.50015 0 1 0 41.5 10 L 38.244141 10 A 1.50015 1.50015 0 0 0 37.763672 10 L 30.919922 10 C 30.429604 6.6214322 27.508315 4 24 4 z M 24 7 C 25.879156 7 27.420767 8.2681608 27.861328 10 L 20.138672 10 C 20.579233 8.2681608 22.120844 7 24 7 z M 11.650391 13 L 36.347656 13 L 33.855469 38.740234 C 33.730439 40.035363 32.667963 41 31.367188 41 L 16.630859 41 C 15.331937 41 14.267499 40.033606 14.142578 38.740234 L 11.650391 13 z M 20.476562 17.978516 A 1.50015 1.50015 0 0 0 19 19.5 L 19 34.5 A 1.50015 1.50015 0 1 0 22 34.5 L 22 19.5 A 1.50015 1.50015 0 0 0 20.476562 17.978516 z M 27.476562 17.978516 A 1.50015 1.50015 0 0 0 26 19.5 L 26 34.5 A 1.50015 1.50015 0 1 0 29 34.5 L 29 19.5 A 1.50015 1.50015 0 0 0 27.476562 17.978516 z"
+                                ></path>
+                            </svg>
+                        </button>
+                        <span
+                            id="task-total"
+                            class="bg-[#F4EEF7] dark:bg-[#293744] px-2.5 py-1 rounded-full w-fit font-bold text-[#684381] dark:text-[#D5C1E5] text-sm"
+                        >
+                            0 Task
+                        </span>
+                    </div>
                 </div>
 
                 <!-- TABLE -->
                 <div class="border border-[#EAE5EE] dark:border-[#2B3945] rounded-xl overflow-hidden">
                     <table class="w-full text-left border-collapse table-fixed">
                         <thead class="block bg-[#F4F0F7] dark:bg-[#202D38]">
-                            <tr class="flex w-full font-semibold text-[#6E527F] text-[11px] dark:text-[#D5C1E5]">
-                                <th class="px-3 py-3 w-[27%]">Task ID</th>
+                            <tr class="flex w-full font-semibold text-[#684381] dark:text-[#D5C1E5] text-xs">
+                                <th class="px-3 py-3 w-[4%]"></th>
+                                <th class="px-3 py-3 w-[34%]">Task ID</th>
                                 <th class="px-2 py-3 w-[20%]">Ngày bắt đầu</th>
-                                <th class="px-2 py-3 w-[17%] text-left">Frame</th>
-                                <th class="px-2 py-3 w-[10%]">Số Obj</th>
-                                <th class="px-3 py-3 w-[26%] text-right">Thành tiền (₫)</th>
+                                <th class="px-2 py-3 w-[10%] text-left">Frame</th>
+                                <th class="px-2 py-3 w-[12%] text-right">Số Obj</th>
+                                <th class="px-3 py-3 w-[24%] text-right">Thành tiền (₫)</th>
                             </tr>
                         </thead>
 
                         <tbody
                             id="task-table-body"
-                            class="block w-full max-h-[calc(40px*5)] overflow-y-auto scrollbar-thin"
+                            class="block w-full max-h-[calc(41px*5)] overflow-y-auto scrollbar-thin"
                         >
                             <tr class="flex w-full">
                                 <td
@@ -250,7 +274,7 @@
             </section>
 
             <!-- FOOTER -->
-            <footer class="flex justify-between items-center mt-5 px-4 border-[#EEE8F2] dark:border-[#2B3945] border-t">
+            <footer class="flex justify-between items-center mt-3 px-4 border-[#EEE8F2] dark:border-[#2B3945] border-t">
                 <p class="mt-2 text-[#94869E] text-[10px] dark:text-[#B7A6C7]">Annotation Tracker · Dinh Khang</p>
 
                 <p id="last-updated" class="mt-2 text-[#94869E] text-[10px] dark:text-[#B7A6C7]">Chưa cập nhật</p>

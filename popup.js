@@ -13,8 +13,12 @@ const themeToggle = document.getElementById('theme-toggle')
 
 const taskSearch = document.getElementById('task-search')
 const clearSearchBtn = document.getElementById('clear-search')
+const delTaskBtn = document.getElementById('btn-delete-task')
+
+const OBJ_PRICE = 440
 
 let taskList = []
+let selectedTasks = new Set()
 
 // ==========================================
 // FORMATTERS
@@ -43,14 +47,13 @@ function formatDate(value) {
 }
 
 function calcMoney(objCount) {
-    const unitPrice = 450
-    return formatNumber(objCount * 450)
+    return formatNumber(objCount * OBJ_PRICE) + ' ₫'
 }
 
 // ==========================================
-// CALCULATE TOTAL OBJECTS
+// CALCULATE TOTAL OBJECTS OF TASK
 // ==========================================
-function getTotalObjects(task) {
+function getTotalObjectOfTask(task) {
     if (!Array.isArray(task.frames)) {
         return 0
     }
@@ -84,7 +87,6 @@ async function getCurrentTaskId() {
 
     const sessionKey = `task:${currentTab.id}`
     const result = await chrome.storage.session.get(sessionKey)
-    console.log(sessionKey)
 
     return result[sessionKey]?.taskId ?? null
 }
@@ -96,22 +98,157 @@ async function getCurrentTaskId() {
 function createCell(value, className = '') {
     const td = document.createElement('td')
 
-    td.className = `px-3 py-3 text-xs text-[#684381] dark:text-[#D2C3DF] ${className}`
-    td.textContent = value
+    if (['string', 'number'].includes(typeof value)) {
+        td.className = `px-2 py-3 text-xs text-[#684381] dark:text-[#D2C3DF] ${className}`
+        td.textContent = value
+    } else {
+        td.className = 'pl-2 m-auto flex justify-center items-center'
+        td.appendChild(value)
+    }
 
     return td
 }
 
 // ==========================================
+// CREATE CHECKBOX
+// ==========================================
+function createCheckbox(taskId) {
+    // Init CSS check icon
+    if (!document.getElementById('task-checkbox-style')) {
+        const style = document.createElement('style')
+
+        style.id = 'task-checkbox-style'
+        style.textContent = `
+        .task-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 8 3.5 3.5L13 5' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 14px 14px;
+        }`
+
+        document.head.appendChild(style)
+    }
+
+    // Create checkbox
+    const checkbox = document.createElement('input')
+
+    checkbox.type = 'checkbox'
+    checkbox.className = [
+        'task-checkbox size-4 shrink-0',
+        'appearance-none rounded-sm',
+        'border border-[#526173]',
+        'bg-transparent shadow-xs',
+        'cursor-pointer',
+        'transition-all duration-200',
+        'checked:border-[#b9a3d6]',
+        'checked:bg-[#684381]',
+        'focus:outline-none',
+        'focus:ring-2 focus:ring-[#b9a3d6]/40',
+        'disabled:opacity-40',
+        'disabled:pointer-events-none'
+    ].join(' ')
+
+    checkbox.dataset.taskId = taskId
+    if (selectedTasks.has(taskId)) {
+        checkbox.checked = true
+    }
+
+    checkbox.addEventListener('change', checkboxEvent)
+
+    return checkbox
+}
+
+function checkboxEvent(e) {
+    const taskId = e.target.dataset.taskId
+
+    if (e.target.checked) {
+        selectedTasks.add(taskId)
+    } else {
+        selectedTasks.delete(taskId)
+    }
+
+    delTaskBtn.disabled = selectedTasks.size === 0
+    updateTaskTotalInfo()
+}
+
+function updateTaskTotalInfo() {
+    if (selectedTasks.size > 0) {
+        const totalObj = taskList.reduce((total, task) => {
+            return selectedTasks.has(task.taskId) ? total + getTotalObjectOfTask(task) : total
+        }, 0)
+        taskTotal.textContent = `${selectedTasks.size} selected • ${formatNumber(totalObj)} Obj • ${calcMoney(totalObj)}`
+        return
+    }
+
+    const searchKeyword = taskSearch.value.trim().toLowerCase()
+
+    let filteredTasks = [...taskList]
+    if (searchKeyword.length) {
+        filteredTasks = taskList.filter((task) => {
+            const taskId = String(task.taskId || '').toLowerCase()
+            return taskId.includes(searchKeyword)
+        })
+    }
+
+    const totalObj = filteredTasks.reduce((total, task) => {
+        return total + getTotalObjectOfTask(task)
+    }, 0)
+    taskTotal.textContent = `${filteredTasks.length} Task • ${formatNumber(totalObj)} Obj • ${calcMoney(totalObj)}`
+}
+
+// ==========================================
+// RENDER CURRENT TASK
+// ==========================================
+function renderCurrentTask(taskId, task) {
+    if (!taskId) {
+        currentTaskLine.textContent = `Chưa có Task đang làm.`
+        currentTaskMeta.textContent = 'Chưa phát hiện Task trong tab hiện tại.'
+
+        return
+    }
+
+    if (!task) {
+        currentTaskLine.textContent = `${taskId}: 0 Object.`
+        currentTaskMeta.textContent = 'Đang chờ dữ liệu frame đầu tiên.'
+
+        return
+    }
+
+    const totalObj = getTotalObjectOfTask(task)
+    const savedFrames = Array.isArray(task.frames) ? task.frames.length : 0
+    const totalFrames = Number(task.totalFrames) || 0
+
+    currentTaskLine.textContent = `${taskId}: ${formatNumber(totalObj)} Object (~ ${formatNumber(totalObj * 450)} ₫)`
+
+    if (totalFrames > 0) {
+        const listTaskErr = task.frames.filter((t) => t.annotationCount === 0).map((t) => t.frameId)
+        const countTaskErr = listTaskErr.length
+        let messageErr = ''
+        if (countTaskErr > 0) {
+            if (countTaskErr === totalFrames) {
+                messageErr = ` | ${countTaskErr} task error.`
+            } else {
+                messageErr = ` | ${countTaskErr} frame(s) error: ${listTaskErr.join(', ')}.`
+            }
+        }
+        currentTaskMeta.textContent = `Đã ghi nhận ${savedFrames}/${totalFrames} frame ${messageErr}`
+        // if (savedFrames === totalFrames) {
+        //     currentTaskMeta.parentElement.querySelector('svg').removeAttribute('hidden')
+        // }
+    } else {
+        currentTaskMeta.textContent = `Đã ghi nhận ${savedFrames} frame`
+    }
+}
+
+// ==========================================
 // RENDER TASK TABLE
 // ==========================================
-function renderTaskTable(tasks) {
+function renderTaskTable() {
     const keyword = taskSearch.value.trim().toLowerCase()
-    console.log('Serach keyword: ', keyword)
 
-    const filteredTasks = tasks.filter((task) => {
+    const filteredTasks = taskList.filter((task) => {
         const taskId = String(task.taskId || '').toLowerCase()
-        return taskId.includes(keyword)
+        return taskId.includes(keyword) || formatDate(task.createdAt).includes(keyword)
     })
 
     taskTableBody.replaceChildren()
@@ -167,66 +304,39 @@ function renderTaskTable(tasks) {
             'w-full'
         ].join(' ')
 
-        const totalObj = getTotalObjects(task)
+        const totalObj = getTotalObjectOfTask(task)
         allTaskObj += totalObj
 
         // Col 1: Task ID
-        const taskIdCell = createCell(task.taskId, 'font-semibold truncate w-[27%]')
+        const taskIdCell = createCell(task.taskId, 'font-semibold truncate w-[34%]')
 
         // Col 2: Start date
         const dateCell = createCell(formatDate(task.createdAt), 'w-[20%]')
 
         // Col 3: Sum frame
-        const frames = createCell(`${task.frames.length}/${task.totalFrames}`, 'text-left font-medium w-[17%]')
+        const frames = createCell(`${task.frames.length}/${task.totalFrames}`, 'text-left font-medium w-[12%]')
 
         // Col 4: Sum obj of task
-        const objectCell = createCell(formatNumber(totalObj), 'font-semibold tabular-nums w-[10%]')
+        const objectCell = createCell(formatNumber(totalObj), 'font-semibold text-center tabular-nums w-[10%]')
 
         // Col 4: Money
-        const amountCell = createCell(formatNumber(totalObj * 450), 'text-right font-semibold tabular-nums w-[26%]')
+        const amountCell = createCell(calcMoney(totalObj), 'text-right font-semibold tabular-nums w-[24%]')
 
-        tr.append(taskIdCell, dateCell, frames, objectCell, amountCell)
+        const checkbox = createCheckbox(task.taskId)
+        const cellCheckbox = createCell(checkbox, 'w-[4%]')
+
+        tr.append(cellCheckbox, taskIdCell, dateCell, frames, objectCell, amountCell)
 
         fragment.appendChild(tr)
     })
 
     taskTableBody.appendChild(fragment)
 
-    taskTotal.textContent = `${filteredTasks.length} Task • ${allTaskObj} Obj • ${calcMoney(allTaskObj)} ₫`
-}
-
-// ==========================================
-// RENDER CURRENT TASK
-// ==========================================
-function renderCurrentTask(taskId, task) {
-    if (!taskId) {
-        currentTaskLine.textContent = `Chưa có Task đang làm.`
-        currentTaskMeta.textContent = 'Chưa phát hiện Task trong tab hiện tại.'
-
+    if (selectedTasks.size > 0) {
+        updateTaskTotalInfo()
         return
     }
-
-    if (!task) {
-        currentTaskLine.textContent = `${taskId}: 0 Object.`
-        currentTaskMeta.textContent = 'Đang chờ dữ liệu frame đầu tiên.'
-
-        return
-    }
-
-    const totalObj = getTotalObjects(task)
-    const savedFrames = Array.isArray(task.frames) ? task.frames.length : 0
-    const totalFrames = Number(task.totalFrames) || 0
-
-    currentTaskLine.textContent = `${taskId}: ${formatNumber(totalObj)} Object (~ ${formatNumber(totalObj * 450)} ₫)`
-
-    if (totalFrames > 0) {
-        currentTaskMeta.textContent = `Đã ghi nhận ${savedFrames}/${totalFrames} frame`
-        if (savedFrames === totalFrames) {
-            currentTaskMeta.parentElement.querySelector('svg').removeAttribute('hidden')
-        }
-    } else {
-        currentTaskMeta.textContent = `Đã ghi nhận ${savedFrames} frame`
-    }
+    taskTotal.textContent = `${filteredTasks.length} Task • ${formatNumber(allTaskObj)} Obj • ${calcMoney(allTaskObj)}`
 }
 
 // ==========================================
@@ -258,7 +368,7 @@ async function loadDashboard() {
         const currentTask = currentTaskId ? storageData[currentTaskId] : null
 
         renderCurrentTask(currentTaskId, currentTask)
-        renderTaskTable(taskList)
+        renderTaskTable()
 
         // Update refresh time
         lastUpdated.textContent = `Cập nhật: ${new Intl.DateTimeFormat('vi-VN', {
@@ -275,14 +385,7 @@ async function loadDashboard() {
 }
 
 // ==========================================
-// 9. REFRESH BUTTON
-// ==========================================
-refreshButton.addEventListener('click', () => {
-    loadDashboard()
-})
-
-// ==========================================
-// 10. AUTO REFRESH WHEN STORAGE CHANGES
+// AUTO REFRESH WHEN STORAGE CHANGES
 // ==========================================
 chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'local' || areaName === 'session') {
@@ -290,20 +393,64 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     }
 })
 
-taskSearch.addEventListener('input', () => {
-    const keyword = taskSearch.value.trim().toLowerCase()
-    if (!keyword) {
-        clearSearchBtn.hidden = true
-    } else clearSearchBtn.hidden = false
-    renderTaskTable(taskList)
+// ==========================================
+// EVENT
+// ==========================================
+refreshButton.addEventListener('click', () => {
+    loadDashboard()
 })
+
+taskSearch.addEventListener(
+    'input',
+    debounce(() => {
+        const keyword = taskSearch.value.trim().toLowerCase()
+        clearSearchBtn.hidden = !keyword
+        renderTaskTable()
+    }, 300)
+)
 
 clearSearchBtn.addEventListener('click', () => {
     clearSearchBtn.hidden = true
     taskSearch.value = ''
     taskSearch.focus()
-    renderTaskTable(taskList)
+    renderTaskTable()
 })
+
+delTaskBtn.addEventListener('click', async () => {
+    if (selectedTasks.size === 0) return
+
+    const taskIds = [...selectedTasks]
+
+    const confirmed = confirm(`Bạn có chắc muốn xóa ${selectedTasks.size} Task đã chọn?`)
+    if (!confirmed) return
+
+    try {
+        delTaskBtn.disabled = true
+
+        // Clear from storage
+        await chrome.storage.local.remove(taskIds)
+
+        // Clear and render table
+        const newTaskList = taskList.filter((task) => !selectedTasks.has(task.taskId))
+
+        taskList = [...newTaskList]
+        renderTaskTable()
+
+        selectedTasks.clear()
+    } catch (error) {
+        console.error('[DELETE TASK] Error:', error)
+        alert('Không thể xóa Task. Vui lòng thử lại.')
+    }
+})
+
+function debounce(callback, delay = 500) {
+    let timeoutId
+
+    return (...args) => {
+        clearTimeout(timeoutId)
+        timeoutId = setTimeout(() => callback(...args), delay)
+    }
+}
 
 // =========================================
 // THEME
@@ -332,8 +479,6 @@ function initTheme() {
     const savedTheme = localStorage.getItem('theme')
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
     const initialTheme = savedTheme || (systemDark.matches ? 'dark' : 'light')
-
-    console.log(systemDark)
 
     setTheme(initialTheme)
 
